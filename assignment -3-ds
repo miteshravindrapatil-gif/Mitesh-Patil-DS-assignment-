@@ -1,0 +1,200 @@
+
+#include <iostream>
+#include <string>
+using namespace std;
+
+class Grocery
+{
+public:
+    int code, stock;
+    string item, type, expiryDate;
+    float cost;
+};
+
+Grocery items[100];
+int total = 0;
+
+// Insert Item
+void insertItem()
+{
+    cout << "\nEnter Item Code: ";
+    cin >> items[total].code;
+
+    cout << "Enter Item Name: ";
+    cin >> ws;
+    getline(cin, items[total].item);
+
+    cout << "Enter Item Type: ";
+    getline(cin, items[total].type);
+
+    cout << "Enter Cost: ";
+    cin >> items[total].cost;
+
+    cout << "Enter Stock: ";
+    cin >> items[total].stock;
+
+    cout << "Enter Expiry Date: ";
+    cin >> items[total].expiryDate;
+
+    total++;
+    cout << "\nItem inserted successfully!\n";
+}
+
+// Show All Items
+void showItems()
+{
+    if (total == 0)
+    {
+        cout << "\nInventory is empty!\n";
+        return;
+    }
+
+    for (int i = 0; i < total; i++)
+    {
+        cout << "\nCode: " << items[i].code;
+        cout << "\nName: " << items[i].item;
+        cout << "\nType: " << items[i].type;
+        cout << "\nCost: " << items[i].cost;
+        cout << "\nStock: " << items[i].stock;
+        cout << "\nExpiry: " << items[i].expiryDate;
+        cout << "\n----------------------\n";
+    }
+}
+
+// Find Item
+void findItem()
+{
+    int code;
+    cout << "\nEnter Item Code: ";
+    cin >> code;
+
+    for (int i = 0; i < total; i++)
+    {
+        if (items[i].code == code)
+        {
+            cout << "\nItem Found!";
+            cout << "\nName: " << items[i].item;
+            cout << "\nCost: " << items[i].cost;
+            cout << "\nStock: " << items[i].stock << endl;
+            return;
+        }
+    }
+
+    cout << "\nItem not found!\n";
+}
+
+// Modify Item
+void modifyItem()
+{
+    int code;
+    cout << "\nEnter Code to Modify: ";
+    cin >> code;
+
+    for (int i = 0; i < total; i++)
+    {
+        if (items[i].code == code)
+        {
+            cout << "Enter New Name: ";
+            cin >> ws;
+            getline(cin, items[i].item);
+
+            cout << "Enter New Type: ";
+            getline(cin, items[i].type);
+
+            cout << "Enter New Cost: ";
+            cin >> items[i].cost;
+
+            cout << "Enter New Stock: ";
+            cin >> items[i].stock;
+
+            cout << "Enter New Expiry: ";
+            cin >> items[i].expiryDate;
+
+            cout << "\nItem modified successfully!\n";
+            return;
+        }
+    }
+
+    cout << "\nItem not found!\n";
+}
+
+// Remove Item
+void removeItem()
+{
+    int code;
+    cout << "\nEnter Code to Remove: ";
+    cin >> code;
+
+    for (int i = 0; i < total; i++)
+    {
+        if (items[i].code == code)
+        {
+            for (int j = i; j < total - 1; j++)
+            {
+                items[j] = items[j + 1];
+            }
+
+            total--;
+            cout << "\nItem removed successfully!\n";
+            return;
+        }
+    }
+
+    cout << "\nItem not found!\n";
+}
+
+// Arrange Items by Price
+void arrangeItems()
+{
+    for (int i = 0; i < total - 1; i++)
+    {
+        for (int j = 0; j < total - i - 1; j++)
+        {
+            if (items[j].cost > items[j + 1].cost)
+            {
+                Grocery temp = items[j];
+                items[j] = items[j + 1];
+                items[j + 1] = temp;
+            }
+        }
+    }
+
+    cout << "\nItems arranged by price!\n";
+    showItems();
+}
+
+// Main Program
+int main()
+{
+    int option;
+
+    do
+    {
+        cout << "\n===== GROCERY MANAGEMENT =====";
+        cout << "\n1. Insert Item";
+        cout << "\n2. Show Items";
+        cout << "\n3. Find Item";
+        cout << "\n4. Modify Item";
+        cout << "\n5. Remove Item";
+        cout << "\n6. Arrange by Price";
+        cout << "\n0. Exit";
+
+        cout << "\nEnter Option: ";
+        cin >> option;
+
+        switch (option)
+        {
+            case 1: insertItem(); break;
+            case 2: showItems(); break;
+            case 3: findItem(); break;
+            case 4: modifyItem(); break;
+            case 5: removeItem(); break;
+            case 6: arrangeItems(); break;
+            case 0: cout << "\nThank You!\n"; break;
+            default: cout << "\nInvalid Option!\n";
+        }
+
+    } while (option != 0);
+
+    return 0;
+}
