@@ -1,0 +1,390 @@
+#include <iostream>
+#include <queue>
+#include <string>
+using namespace std;
+
+// TREE NODE FOR FOLDERS
+struct Folder {
+    string name;
+    Folder* child;
+    Folder* sibling;
+
+    Folder(string n) {
+        name = n;
+        child = NULL;
+        sibling = NULL;
+    }
+};
+
+// BST NODE FOR FILES
+struct File {
+    string name;
+    File* left;
+    File* right;
+
+    File(string n) {
+        name = n;
+        left = right = NULL;
+    }
+};
+
+// MAX HEAP FOR PRIORITY TASKS
+class MaxHeap {
+    int heap[100];
+    int size;
+
+public:
+    MaxHeap() {
+        size = 0;
+    }
+
+    void insert(int priority) {
+        if (size == 100) {
+            cout << "Heap is full!\n";
+            return;
+        }
+
+        int i = size++;
+        heap[i] = priority;
+
+        while (i > 0 && heap[(i-1)/2] < heap[i]) {
+            swap(heap[i], heap[(i-1)/2]);
+            i = (i-1)/2;
+        }
+
+        cout << "Priority task added!\n";
+    }
+
+    void execute() {
+        if (size == 0) {
+            cout << "No priority tasks!\n";
+            return;
+        }
+
+        cout << "Executed task priority: " << heap[0] << endl;
+        heap[0] = heap[--size];
+
+        int i = 0;
+        while (true) {
+            int largest = i;
+            int l = 2*i+1;
+            int r = 2*i+2;
+
+            if (l < size && heap[l] > heap[largest])
+                largest = l;
+
+            if (r < size && heap[r] > heap[largest])
+                largest = r;
+
+            if (largest == i) break;
+
+            swap(heap[i], heap[largest]);
+            i = largest;
+        }
+    }
+
+    void display() {
+        if (size == 0) {
+            cout << "Heap is empty!\n";
+            return;
+        }
+
+        for (int i = 0; i < size; i++)
+            cout << heap[i] << " ";
+
+        cout << endl;
+    }
+};
+
+// BST OPERATIONS
+File* insertFile(File* root, string name) {
+    if (root == NULL)
+        return new File(name);
+
+    if (name < root->name)
+        root->left = insertFile(root->left, name);
+    else if (name > root->name)
+        root->right = insertFile(root->right, name);
+
+    return root;
+}
+
+bool searchFile(File* root, string name) {
+    if (root == NULL) return false;
+
+    if (root->name == name) return true;
+
+    if (name < root->name)
+        return searchFile(root->left, name);
+
+    return searchFile(root->right, name);
+}
+
+void inorder(File* root) {
+    if (root != NULL) {
+        inorder(root->left);
+        cout << root->name << " ";
+        inorder(root->right);
+    }
+}
+
+File* minimum(File* root) {
+    while (root->left != NULL)
+        root = root->left;
+
+    return root;
+}
+
+File* deleteFile(File* root, string name) {
+    if (root == NULL) return root;
+
+    if (name < root->name)
+        root->left = deleteFile(root->left, name);
+
+    else if (name > root->name)
+        root->right = deleteFile(root->right, name);
+
+    else {
+        if (root->left == NULL) {
+            File* temp = root->right;
+            delete root;
+            return temp;
+        }
+
+        if (root->right == NULL) {
+            File* temp = root->left;
+            delete root;
+            return temp;
+        }
+
+        File* temp = minimum(root->right);
+        root->name = temp->name;
+        root->right = deleteFile(root->right, temp->name);
+    }
+
+    return root;
+}
+
+// TREE OPERATIONS
+Folder* createFolder(Folder* parent, string name) {
+    Folder* f = new Folder(name);
+
+    if (parent->child == NULL)
+        parent->child = f;
+    else {
+        Folder* temp = parent->child;
+
+        while (temp->sibling != NULL)
+            temp = temp->sibling;
+
+        temp->sibling = f;
+    }
+
+    return f;
+}
+
+bool searchFolder(Folder* root, string name) {
+    if (root == NULL) return false;
+
+    if (root->name == name) return true;
+
+    if (searchFolder(root->child, name))
+        return true;
+
+    return searchFolder(root->sibling, name);
+}
+
+void preorder(Folder* root) {
+    if (root == NULL) return;
+
+    cout << root->name << " ";
+    preorder(root->child);
+    preorder(root->sibling);
+}
+
+void postorder(Folder* root) {
+    if (root == NULL) return;
+
+    Folder* temp = root->child;
+
+    while (temp != NULL) {
+        postorder(temp);
+        temp = temp->sibling;
+    }
+
+    cout << root->name << " ";
+}
+
+void levelOrder(Folder* root) {
+    if (root == NULL) return;
+
+    queue<Folder*> q;
+    q.push(root);
+
+    while (!q.empty()) {
+        Folder* temp = q.front();
+        q.pop();
+
+        cout << temp->name << " ";
+
+        for (Folder* c = temp->child;
+             c != NULL; c = c->sibling)
+            q.push(c);
+    }
+}
+
+int main() {
+    Folder* root = new Folder("Root");
+    File* fileRoot = NULL;
+    MaxHeap heap;
+
+    int choice;
+    string name;
+
+    do {
+        cout << "\n===== SMART FILE AND FOLDER MANAGEMENT SYSTEM =====\n";
+        cout << "1. Create Folder\n";
+        cout << "2. Search Folder\n";
+        cout << "3. Create File\n";
+        cout << "4. Delete File\n";
+        cout << "5. Search File\n";
+        cout << "6. Display Files (Inorder)\n";
+        cout << "7. Preorder Traversal\n";
+        cout << "8. Inorder Traversal (Folders)\n";
+        cout << "9. Postorder Traversal\n";
+        cout << "10. Level Order Traversal\n";
+        cout << "11. Add Priority Task\n";
+        cout << "12. Execute Priority Task\n";
+        cout << "13. Display Max Heap\n";
+        cout << "14. Exit\n";
+
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        switch (choice) {
+        case 1: {
+            cout << "Enter parent folder name: ";
+            cin >> name;
+
+            if (!searchFolder(root, name)) {
+                cout << "Parent folder not found!\n";
+                break;
+            }
+
+            // Locate parent folder
+            queue<Folder*> q;
+            q.push(root);
+            Folder* parent = NULL;
+
+            while (!q.empty()) {
+                Folder* t = q.front();
+                q.pop();
+
+                if (t->name == name) {
+                    parent = t;
+                    break;
+                }
+
+                for (Folder* c = t->child;
+                     c != NULL; c = c->sibling)
+                    q.push(c);
+            }
+
+            cout << "Enter new folder name: ";
+            cin >> name;
+            createFolder(parent, name);
+            cout << "Folder created!\n";
+            break;
+        }
+
+        case 2:
+            cout << "Enter folder name: ";
+            cin >> name;
+            cout << (searchFolder(root, name) ?
+                "Folder Found\n" : "Folder Not Found\n");
+            break;
+
+        case 3:
+            cout << "Enter file name: ";
+            cin >> name;
+            fileRoot = insertFile(fileRoot, name);
+            cout << "File created!\n";
+            break;
+
+        case 4:
+            cout << "Enter file name: ";
+            cin >> name;
+            if (searchFile(fileRoot, name)) {
+                fileRoot = deleteFile(fileRoot, name);
+                cout << "File deleted!\n";
+            } else {
+                cout << "File not found!\n";
+            }
+            break;
+
+        case 5:
+            cout << "Enter file name: ";
+            cin >> name;
+            cout << (searchFile(fileRoot, name) ?
+                "File Found\n" : "File Not Found\n");
+            break;
+
+        case 6:
+            cout << "Files in sorted order: ";
+            inorder(fileRoot);
+            cout << endl;
+            break;
+
+        case 7:
+            cout << "Preorder: ";
+            preorder(root);
+            cout << endl;
+            break;
+
+        case 8:
+            cout << "Inorder (folder names): ";
+            // Folder inorder is not used for general trees.
+            cout << "Not applicable for a general tree.\n";
+            break;
+
+        case 9:
+            cout << "Postorder: ";
+            postorder(root);
+            cout << endl;
+            break;
+
+        case 10:
+            cout << "Level Order: ";
+            levelOrder(root);
+            cout << endl;
+            break;
+
+        case 11: {
+            int p;
+            cout << "Enter task priority: ";
+            cin >> p;
+            heap.insert(p);
+            break;
+        }
+
+        case 12:
+            heap.execute();
+            break;
+
+        case 13:
+            cout << "Max Heap: ";
+            heap.display();
+            break;
+
+        case 14:
+            cout << "Thank you!\n";
+            break;
+
+        default:
+            cout << "Invalid choice!\n";
+        }
+
+    } while (choice != 14);
+
+    return 0;
+}
